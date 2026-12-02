@@ -109,7 +109,7 @@ writeFileSync(
   JSON.stringify({ collections: manifest, poems }),
 );
 
-// 浏览器端搜索 / 每日一诗用的轻量索引
+// 浏览器端：轻量索引（每日一诗 / 随机 / 标题作者搜索）
 writeFileSync(
   join(root, 'public/poetry/poems.json'),
   JSON.stringify(
@@ -120,8 +120,18 @@ writeFileSync(
       a: poem.author,
       d: poem.dynasty,
       s: poem.subtitle,
-      x: poem.paragraphs.join('\n'),
+      y: poem.paragraphs.slice(0, 2).join('\n'),
     })),
+  ),
+);
+
+// 浏览器端：正文索引（按需加载，供诗句搜索）
+writeFileSync(
+  join(root, 'public/poetry/texts.json'),
+  JSON.stringify(
+    Object.fromEntries(
+      poems.map((poem) => [`${poem.collection}/${poem.id}`, poem.paragraphs.join('\n')]),
+    ),
   ),
 );
 

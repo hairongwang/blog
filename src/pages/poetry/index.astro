@@ -85,25 +85,6 @@ const fallbackCollection = collections.find((item) => item.slug === fallback.col
 
   <script is:inline>
     (() => {
-      const endpoint = '/poetry/poems.json';
-      let cache = null;
-      let pending = null;
-
-      const load = () => {
-        if (cache) return Promise.resolve(cache);
-        pending ??= fetch(endpoint)
-          .then((res) => res.json())
-          .then((list) => {
-            cache = list;
-            return list;
-          })
-          .catch(() => {
-            pending = null;
-            return [];
-          });
-        return pending;
-      };
-
       const poemUrl = (poem) => `/poetry/${poem.k}/`;
       const el = (tag, className, text) => {
         const node = document.createElement(tag);
@@ -112,36 +93,85 @@ const fallbackCollection = collections.find((item) => item.slug === fallback.col
         return node;
       };
 
-      // 每日一诗：按本地日期取一个稳定的下标
+      // 网络抖动时自动重试，避免一次失败就永久空白
+      const fetchJson = async (url) => {
+        let lastError;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+          } catch (error) {
+            lastError = error;
+            await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
+          }
+        }
+        throw lastError;
+      };
+
+      let litePromise = null;
+      const loadLite = () => {
+        litePromise ??= fetchJson('/poetry/poems.json').catch((error) => {
+          litePromise = null;
+          throw error;
+        });
+        return litePromise;
+      };
+
+      let textsPromise = null;
+      const loadTexts = () => {
+        textsPromise ??= fetchJson('/poetry/texts.json').catch(() => {
+          textsPromise = null;
+          return null;
+        });
+        return textsPromise;
+      };
+
+      // 每日一诗：按本地日期取稳定下标
       const daily = document.getElementById('daily-poem');
       const dateLabel = document.getElementById('daily-date');
       const now = new Date();
       dateLabel.textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
 
-      load().then((list) => {
-        if (!list.length || !daily) return;
-        const seed = now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate();
-        const poem = list[seed % list.length];
+      loadLite()
+        .then((list) => {
+          if (!list.length || !daily) return;
+          const seed = now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate();
+          const poem = list[seed % list.length];
 
-        daily.replaceChildren();
-        const title = el('p', 'poem-card-title');
-        title.append(el('a', null, poem.t));
-        title.firstChild.href = poemUrl(poem);
+          const title = el('p', 'poem-card-title');
+          const link = el('a', null, poem.t);
+          link.href = poemUrl(poem);
+          title.append(link);
 
-        const lines = el('div', 'poem-lines');
-        for (const line of poem.x.split('\n').slice(0, 4)) lines.append(el('p', null, line));
+          const lines = el('div', 'poem-lines');
+          for (const line of (poem.y || '').split('\n').slice(0, 4)) {
+            if (line) lines.append(el('p', null, line));
+          }
 
-        const link = el('a', 'poem-card-link', '阅读全文 →');
-        link.href = poemUrl(poem);
+          const more = el('a', 'poem-card-link', '阅读全文 →');
+          more.href = poemUrl(poem);
 
-        daily.append(title, el('p', 'poem-card-author', `${poem.d} · ${poem.a}`), lines, link);
-      });
+          daily.replaceChildren(
+            title,
+            el('p', 'poem-card-author', `${poem.d} · ${poem.a}`),
+            lines,
+            more,
+          );
+        })
+        .catch(() => {
+          /* 保留服务端渲染的那首作为兜底 */
+        });
 
       // 随机一首
       document.getElementById('random-poem')?.addEventListener('click', async () => {
-        const list = await load();
-        if (!list.length) return;
-        location.href = poemUrl(list[Math.floor(Math.random() * list.length)]);
+        try {
+          const list = await loadLite();
+          if (!list.length) return;
+          location.href = poemUrl(list[Math.floor(Math.random() * list.length)]);
+        } catch {
+          /* 忽略，保持当前页 */
+        }
       });
 
       // 搜索
@@ -151,16 +181,18 @@ const fallbackCollection = collections.find((item) => item.slug === fallback.col
       const hint = document.getElementById('search-hint');
 
       const snippet = (text, query) => {
-        const at = text.indexOf(query);
-        if (at < 0) return text.slice(0, 36) + (text.length > 36 ? '…' : '');
+        const flat = text.replace(/\n/g, ' ');
+        const at = flat.indexOf(query);
+        if (at < 0) return flat.slice(0, 36) + (flat.length > 36 ? '…' : '');
         const start = Math.max(0, at - 14);
-        const end = Math.min(text.length, at + query.length + 22);
-        return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
+        const end = Math.min(flat.length, at + query.length + 22);
+        return `${start > 0 ? '…' : ''}${flat.slice(start, end)}${end < flat.length ? '…' : ''}`;
       };
 
-      let timer = 0;
+      let requestId = 0;
       const runSearch = async () => {
         const query = input.value.trim();
+        const current = ++requestId;
         results.replaceChildren();
         empty.hidden = true;
 
@@ -169,19 +201,30 @@ const fallbackCollection = collections.find((item) => item.slug === fallback.col
           return;
         }
 
-        const list = await load();
+        hint.textContent = '正在加载索引…';
+        const [list, texts] = await Promise.all([loadLite().catch(() => null), loadTexts()]);
+        if (current !== requestId) return;
+
+        if (!list) {
+          hint.textContent = '索引加载失败，请刷新重试';
+          return;
+        }
+
+        const textOf = (poem) => texts?.[poem.k] ?? poem.y ?? '';
         const needle = query.toLowerCase();
         const allMatched = list
           .map((poem) => {
             const inTitle = poem.t.toLowerCase().includes(needle);
             const inAuthor = poem.a.toLowerCase().includes(needle);
-            const inBody = poem.x.includes(query);
-            return { poem, score: inTitle ? 3 : inAuthor ? 2 : inBody ? 1 : 0 };
+            const inSubtitle = (poem.s || '').toLowerCase().includes(needle);
+            const inBody = textOf(poem).includes(query);
+            return { poem, score: inTitle ? 4 : inAuthor ? 3 : inSubtitle ? 2 : inBody ? 1 : 0 };
           })
           .filter((item) => item.score > 0)
           .sort((a, b) => b.score - a.score);
 
-        hint.textContent = allMatched.length ? `找到 ${allMatched.length} 首` : '';
+        const note = texts ? '' : '（仅标题与作者）';
+        hint.textContent = allMatched.length ? `找到 ${allMatched.length} 首${note}` : `没有匹配${note}`;
         empty.hidden = allMatched.length > 0;
 
         for (const { poem } of allMatched.slice(0, 20)) {
@@ -191,19 +234,22 @@ const fallbackCollection = collections.find((item) => item.slug === fallback.col
           link.append(
             el('span', 'sr-title', poem.t),
             el('span', 'sr-meta', `${poem.d} · ${poem.a}${poem.s ? ` · ${poem.s}` : ''}`),
-            el('span', 'sr-snippet', snippet(poem.x, query)),
+            el('span', 'sr-snippet', snippet(textOf(poem), query)),
           );
           li.append(link);
           results.append(li);
         }
       };
 
+      let timer = 0;
       input.addEventListener('input', () => {
         clearTimeout(timer);
-        timer = setTimeout(runSearch, 120);
+        timer = setTimeout(runSearch, 150);
       });
 
-      input.addEventListener('focus', () => load(), { once: true });
+      input.addEventListener('focus', () => {
+        loadLite().catch(() => {});
+      });
     })();
   </script>
 </BaseLayout>

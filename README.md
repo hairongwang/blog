@@ -42,7 +42,8 @@ src/
   lib/posts.ts    排序、日期、阅读时长、标签聚合
   pages/          首页 / 文章 / 诗词 / 标签 / 收藏 / 关于 / 404 / rss.xml
   styles/         global.css（纸墨配色，明暗双主题）
-public/poetry/poems.json  浏览器端搜索与每日一诗索引
+public/poetry/poems.json  轻量索引（每日一诗 / 随机 / 标题作者）
+public/poetry/texts.json  正文索引（首次搜索时按需加载）
 ```
 
 ## 收藏外部文章
