@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import data from '../../../data/poetry.json';
+
+const { collections, poems } = data;
+
+export async function getStaticPaths() {
+  const all = data.poems;
+  return all.map((poem) => {
+    const siblings = all.filter((item) => item.collection === poem.collection);
+    const index = siblings.findIndex((item) => item.id === poem.id);
+
+    return {
+      params: { collection: poem.collection, id: poem.id },
+      props: {
+        poem,
+        prev: siblings[index - 1] ?? null,
+        next: siblings[index + 1] ?? null,
+      },
+    };
+  });
+}
+
+const { poem, prev, next } = Astro.props;
+const collection = collections.find((item) => item.slug === poem.collection)!;
+---
+
+<BaseLayout
+  title={`${poem.title} · ${poem.author}`}
+  description={`${poem.dynasty}·${poem.author}《${poem.title}》：${poem.paragraphs[0] ?? ''}`}
+>
+  <article class="poem-detail">
+    <nav class="breadcrumb">
+      <a href="/poetry/">诗词</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/poetry/${collection.slug}/`}>{collection.name}</a>
+    </nav>
+
+    {poem.subtitle && <p class="poem-subtitle">{poem.subtitle}</p>}
+    <h1>{poem.title}</h1>
+    <p class="poem-author">{poem.dynasty} · {poem.author}</p>
+
+    <div class="poem-body">
+      {poem.paragraphs.map((line) => <p>{line}</p>)}
+    </div>
+
+    {
+      poem.prologue && (
+        <details class="poem-prologue">
+          <summary>译注</summary>
+          <p>{poem.prologue}</p>
+        </details>
+      )
+    }
+
+    <nav class="poem-nav" aria-label="上一篇 / 下一篇">
+      {prev ? (
+        <a href={`/poetry/${prev.collection}/${prev.id}/`}>← {prev.title}</a>
+      ) : (
+        <span></span>
+      )}
+      {next ? (
+        <a href={`/poetry/${next.collection}/${next.id}/`}>{next.title} →</a>
+      ) : (
+        <span></span>
+      )}
+    </nav>
+
+    <p class="poem-source">
+      数据来自 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener noreferrer">chinese-poetry</a>（MIT）
+    </p>
+  </article>
+</BaseLayout>

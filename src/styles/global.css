@@ -965,6 +965,371 @@ main {
 }
 
 /* ============================================================
+   poetry
+   ============================================================ */
+.poetry-hero {
+  padding-block: 1rem 3rem;
+}
+
+.poetry-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 7vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 1rem;
+}
+
+.poetry-hero p {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 1.02rem;
+  line-height: 1.9;
+}
+
+.daily-date,
+.search-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+}
+
+.poem-card {
+  padding: 2.5rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  text-align: center;
+}
+
+.poem-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.poem-card-title a:hover {
+  color: var(--accent);
+}
+
+.poem-card-author {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.poem-lines {
+  margin: 1.6rem 0;
+}
+
+.poem-lines p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 2.1;
+}
+
+.poem-card-link {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+}
+
+.poem-card-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.poetry-search {
+  margin-top: 3.5rem;
+}
+
+.search-input {
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+
+.search-input::placeholder {
+  color: var(--text-soft);
+  opacity: 0.8;
+}
+
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.search-results {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.search-results li {
+  border-top: 1px solid var(--line);
+}
+
+.search-results a {
+  display: block;
+  padding: 0.9rem 0;
+}
+
+.search-results a:hover {
+  color: inherit;
+}
+
+.sr-title {
+  display: block;
+  font-weight: 600;
+}
+
+.search-results a:hover .sr-title {
+  color: var(--accent);
+}
+
+.sr-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.sr-snippet {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.collection-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.collection-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 100%;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease;
+}
+
+.collection-card:hover {
+  border-color: var(--accent);
+}
+
+.collection-dynasty {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.collection-name {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.collection-desc {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.collection-count {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.poem-detail {
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.poem-detail h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+  text-align: center;
+  letter-spacing: 0.02em;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.poem-author {
+  text-align: center;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.poem-subtitle {
+  text-align: center;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.collection-intro {
+  text-align: center;
+  max-width: 30rem;
+  margin: 1rem auto 0;
+  color: var(--text-soft);
+}
+
+.poem-body {
+  margin: 3rem 0;
+  text-align: center;
+}
+
+.poem-body p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 2.3;
+}
+
+.poem-prologue {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.poem-prologue summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+.poem-prologue p {
+  margin: 1rem 0 0;
+  text-align: left;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+  line-height: 1.9;
+}
+
+.poem-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.poem-nav a {
+  color: var(--text-soft);
+}
+
+.poem-nav a:hover {
+  color: var(--accent);
+}
+
+.poem-source {
+  margin-top: 2.5rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+.poem-source a {
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.poem-source a:hover {
+  color: var(--accent);
+}
+
+.poem-list {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.poem-list li {
+  border-top: 1px solid var(--line);
+}
+
+.poem-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.8rem 0;
+}
+
+.poem-list a:hover .poem-title {
+  color: var(--accent);
+}
+
+.poem-index {
+  flex: none;
+  width: 2.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+.poem-title {
+  flex: 1;
+}
+
+.poem-author-small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+/* ============================================================
    about
    ============================================================ */
 .about-header h1 {
@@ -1130,5 +1495,26 @@ main {
 
   .bm-search input {
     width: 100%;
+  }
+}
+
+@media (max-width: 26rem) {
+  /* 6 个导航项在 416px 以下放不下，把「标签」收进页脚 */
+  .nav-link[data-key='tags'] {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .poem-card {
+    padding: 2rem 1.25rem;
+  }
+
+  .poem-body p {
+    font-size: 1.05rem;
+  }
+
+  .poem-detail {
+    max-width: 100%;
   }
 }

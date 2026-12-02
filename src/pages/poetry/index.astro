@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import data from '../../data/poetry.json';
+
+const { collections, poems } = data;
+const total = poems.length;
+const fallback = poems[0];
+const fallbackCollection = collections.find((item) => item.slug === fallback.collection)!;
+---
+
+<BaseLayout title="诗词" description="唐诗、诗经、楚辞、纳兰词与曹操诗，共 830 首，可搜索、随机与每日一读。">
+  <section class="poetry-hero">
+    <span class="eyebrow">POETRY</span>
+    <h1>诗词</h1>
+    <p>
+      收录唐诗、诗经、楚辞、纳兰词与曹操诗，共 {total} 首。可以搜一句诗、找一位诗人，
+      或者让页面随机翻一页。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#poem-search">搜索诗句</a>
+      <button class="btn" type="button" id="random-poem">随机一首</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>每日一诗</h2>
+      <span class="daily-date" id="daily-date"></span>
+    </div>
+
+    <article class="poem-card" id="daily-poem">
+      <p class="poem-card-title">
+        <a href={`/poetry/${fallback.collection}/${fallback.id}/`}>{fallback.title}</a>
+      </p>
+      <p class="poem-card-author">{fallback.dynasty} · {fallback.author}</p>
+      <div class="poem-lines">
+        {fallback.paragraphs.slice(0, 4).map((line) => <p>{line}</p>)}
+      </div>
+      <a class="poem-card-link" href={`/poetry/${fallback.collection}/${fallback.id}/`}>
+        全文 · {fallbackCollection.name} →
+      </a>
+    </article>
+  </section>
+
+  <section class="poetry-search">
+    <div class="section-head">
+      <h2>搜索</h2>
+      <span class="search-hint" id="search-hint">支持诗句、标题、作者</span>
+    </div>
+
+    <input
+      id="poem-search"
+      type="search"
+      class="search-input"
+      placeholder="试试「明月」「李白」「山一程」"
+      aria-label="搜索诗词"
+      autocomplete="off"
+    />
+
+    <ul class="search-results" id="search-results"></ul>
+    <p class="empty" id="search-empty" hidden>没有找到相关的诗句。</p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>合集</h2>
+      <span class="search-hint">{collections.length} 部</span>
+    </div>
+
+    <ul class="collection-grid">
+      {
+        collections.map((collection) => (
+          <li>
+            <a class="collection-card" href={`/poetry/${collection.slug}/`}>
+              <span class="collection-dynasty">{collection.dynasty}</span>
+              <span class="collection-name">{collection.name}</span>
+              <span class="collection-desc">{collection.description}</span>
+              <span class="collection-count">{collection.count} 首</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const endpoint = '/poetry/poems.json';
+      let cache = null;
+      let pending = null;
+
+      const load = () => {
+        if (cache) return Promise.resolve(cache);
+        pending ??= fetch(endpoint)
+          .then((res) => res.json())
+          .then((list) => {
+            cache = list;
+            return list;
+          })
+          .catch(() => {
+            pending = null;
+            return [];
+          });
+        return pending;
+      };
+
+      const poemUrl = (poem) => `/poetry/${poem.k}/`;
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+      };
+
+      // 每日一诗：按本地日期取一个稳定的下标
+      const daily = document.getElementById('daily-poem');
+      const dateLabel = document.getElementById('daily-date');
+      const now = new Date();
+      dateLabel.textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+
+      load().then((list) => {
+        if (!list.length || !daily) return;
+        const seed = now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate();
+        const poem = list[seed % list.length];
+
+        daily.replaceChildren();
+        const title = el('p', 'poem-card-title');
+        title.append(el('a', null, poem.t));
+        title.firstChild.href = poemUrl(poem);
+
+        const lines = el('div', 'poem-lines');
+        for (const line of poem.x.split('\n').slice(0, 4)) lines.append(el('p', null, line));
+
+        const link = el('a', 'poem-card-link', '阅读全文 →');
+        link.href = poemUrl(poem);
+
+        daily.append(title, el('p', 'poem-card-author', `${poem.d} · ${poem.a}`), lines, link);
+      });
+
+      // 随机一首
+      document.getElementById('random-poem')?.addEventListener('click', async () => {
+        const list = await load();
+        if (!list.length) return;
+        location.href = poemUrl(list[Math.floor(Math.random() * list.length)]);
+      });
+
+      // 搜索
+      const input = document.getElementById('poem-search');
+      const results = document.getElementById('search-results');
+      const empty = document.getElementById('search-empty');
+      const hint = document.getElementById('search-hint');
+
+      const snippet = (text, query) => {
+        const at = text.indexOf(query);
+        if (at < 0) return text.slice(0, 36) + (text.length > 36 ? '…' : '');
+        const start = Math.max(0, at - 14);
+        const end = Math.min(text.length, at + query.length + 22);
+        return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
+      };
+
+      let timer = 0;
+      const runSearch = async () => {
+        const query = input.value.trim();
+        results.replaceChildren();
+        empty.hidden = true;
+
+        if (!query) {
+          hint.textContent = '支持诗句、标题、作者';
+          return;
+        }
+
+        const list = await load();
+        const needle = query.toLowerCase();
+        const allMatched = list
+          .map((poem) => {
+            const inTitle = poem.t.toLowerCase().includes(needle);
+            const inAuthor = poem.a.toLowerCase().includes(needle);
+            const inBody = poem.x.includes(query);
+            return { poem, score: inTitle ? 3 : inAuthor ? 2 : inBody ? 1 : 0 };
+          })
+          .filter((item) => item.score > 0)
+          .sort((a, b) => b.score - a.score);
+
+        hint.textContent = allMatched.length ? `找到 ${allMatched.length} 首` : '';
+        empty.hidden = allMatched.length > 0;
+
+        for (const { poem } of allMatched.slice(0, 20)) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = poemUrl(poem);
+          link.append(
+            el('span', 'sr-title', poem.t),
+            el('span', 'sr-meta', `${poem.d} · ${poem.a}${poem.s ? ` · ${poem.s}` : ''}`),
+            el('span', 'sr-snippet', snippet(poem.x, query)),
+          );
+          li.append(link);
+          results.append(li);
+        }
+      };
+
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(runSearch, 120);
+      });
+
+      input.addEventListener('focus', () => load(), { once: true });
+    })();
+  </script>
+</BaseLayout>

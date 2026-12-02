@@ -31,14 +31,18 @@ draft: false              # true 则不构建、不显示
 ## 结构
 
 ```text
+data/poetry-raw/    chinese-poetry 原始 JSON（MIT，未改动）
+scripts/            import-poetry.mjs：归一化诗词数据
 src/
   components/     Header / Footer / ThemeToggle / PostCard
   content/blog/      markdown 文章
   content/bookmarks/ 外部文章收藏（标题 + 链接 + 摘要，不转载正文）
+  data/poetry.json   归一化后的诗词数据（构建用）
   layouts/        BaseLayout（HTML 外壳、SEO、主题切换）
   lib/posts.ts    排序、日期、阅读时长、标签聚合
-  pages/          首页 / 文章 / 标签 / 收藏 / 关于 / 404 / rss.xml
+  pages/          首页 / 文章 / 诗词 / 标签 / 收藏 / 关于 / 404 / rss.xml
   styles/         global.css（纸墨配色，明暗双主题）
+public/poetry/poems.json  浏览器端搜索与每日一诗索引
 ```
 
 ## 收藏外部文章
@@ -66,6 +70,29 @@ note: '可选：推荐理由'
 - **关键词搜索**：匹配标题、摘要和标签
 - **深链**：`/bookmarks/#网络编程` 可分享筛选后的视图
 - **无 JS 时**：筛选项自动隐藏，全部条目按年份正常展示
+
+## 诗词库
+
+数据来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT），当前收录五个集子共 830 首：
+
+| 集子 | 朝代 | 数量 |
+| --- | --- | --- |
+| 水墨唐诗 | 唐 | 176 |
+| 诗经 | 先秦 | 305 |
+| 楚辞 | 先秦 | 65 |
+| 纳兰性德 | 清 | 258 |
+| 曹操诗集 | 汉魏 | 26 |
+
+原始 JSON 放在 `data/poetry-raw/`，归一化后生成两个文件：
+
+```bash
+pnpm poetry
+```
+
+- `src/data/poetry.json`：构建时生成 836 个静态页（首页 / 5 个合集页 / 830 首详情页）
+- `public/poetry/poems.json`：浏览器端索引，支持搜索与「每日一诗」
+
+新增集子时，把 JSON 放进 `data/poetry-raw/`，在 `scripts/import-poetry.mjs` 里加一条映射再跑 `pnpm poetry`。没有收录全唐诗与宋词全集（约 7.8 万首），是因为静态页数量和仓库体积都会失控。
 
 ## 部署
 

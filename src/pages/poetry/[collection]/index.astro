@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import data from '../../../data/poetry.json';
+
+const { collections, poems } = data;
+
+export async function getStaticPaths() {
+  const all = data.poems;
+  return data.collections.map((collection) => ({
+    params: { collection: collection.slug },
+    props: {
+      collection,
+      poems: all.filter((poem) => poem.collection === collection.slug),
+    },
+  }));
+}
+
+const { collection, poems: items } = Astro.props;
+---
+
+<BaseLayout
+  title={collection.name}
+  description={`${collection.name}（${collection.dynasty}）共 ${items.length} 首，${collection.description}。`}
+>
+  <article class="poem-detail">
+    <nav class="breadcrumb">
+      <a href="/poetry/">诗词</a>
+      <span aria-hidden="true">/</span>
+      <span>{collection.name}</span>
+    </nav>
+
+    <h1>{collection.name}</h1>
+    <p class="poem-author">{collection.dynasty} · {items.length} 首</p>
+    <p class="collection-intro">{collection.description}</p>
+
+    <ul class="poem-list">
+      {
+        items.map((poem, index) => (
+          <li>
+            <a href={`/poetry/${poem.collection}/${poem.id}/`}>
+              <span class="poem-index">{String(index + 1).padStart(3, '0')}</span>
+              <span class="poem-title">{poem.title}</span>
+              <span class="poem-author-small">{poem.author}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="poem-source">
+      数据来自 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener noreferrer">chinese-poetry</a>（MIT）
+    </p>
+  </article>
+</BaseLayout>

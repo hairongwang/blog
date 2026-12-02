@@ -8,9 +8,10 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/', label: '首页' },
-  { href: '/blog/', label: '文章' },
-  { href: '/tags/', label: '标签' },
-  { href: '/bookmarks/', label: '收藏' },
-  { href: '/about/', label: '关于' },
+  { href: '/', label: '首页', key: 'home' },
+  { href: '/blog/', label: '文章', key: 'blog' },
+  { href: '/poetry/', label: '诗词', key: 'poetry' },
+  { href: '/tags/', label: '标签', key: 'tags' },
+  { href: '/bookmarks/', label: '收藏', key: 'bookmarks' },
+  { href: '/about/', label: '关于', key: 'about' },
 ] as const;
