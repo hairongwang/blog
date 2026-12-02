@@ -8,58 +8,218 @@ const bookmarks = (await getCollection('bookmarks')).sort(
 );
 
 const years = [...new Set(bookmarks.map((item) => item.data.published.getFullYear()))];
+
+const tagCounts = new Map<string, number>();
+for (const item of bookmarks) {
+  for (const tag of item.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'),
+);
+const commonTags = tags.filter(([, count]) => count >= 2);
+const rareTags = tags.filter(([, count]) => count < 2);
 ---
 
-<BaseLayout title="收藏" description="外部优质文章的长期收藏：摘要、推荐理由与原文链接。">
-  <header class="page-header">
-    <h1>收藏</h1>
-    <p>
-      值得反复读的外部文章，共 {bookmarks.length} 篇。我只写摘要和推荐理由，
-      <strong>不转载正文</strong>；版权归原作者，完整内容请点标题跳转原文。
+<BaseLayout title="收藏" description="外部优质文章的长期收藏：摘要、推荐理由与原文链接，可按标签筛选。">
+  <div data-bookmarks>
+    <header class="page-header">
+      <h1>收藏</h1>
+      <p>
+        值得反复读的外部文章。我只写摘要和推荐理由，<strong>不转载正文</strong>；
+        版权归原作者，完整内容请点标题跳转原文。
+      </p>
+    </header>
+
+    <div class="bm-filters" hidden>
+      <div class="bm-tagbar" role="group" aria-label="按标签筛选">
+        <button class="bm-chip is-active" type="button" data-tag="" aria-pressed="true">
+          全部 <span class="count">{bookmarks.length}</span>
+        </button>
+        {
+          commonTags.map(([tag, count]) => (
+            <button class="bm-chip" type="button" data-tag={tag} aria-pressed="false">
+              {tag} <span class="count">{count}</span>
+            </button>
+          ))
+        }
+        {
+          rareTags.length > 0 && (
+            <button
+              class="bm-chip bm-more"
+              type="button"
+              id="bm-more"
+              aria-expanded="false"
+              aria-controls="bm-rare"
+            >
+              更多 <span class="count">{rareTags.length}</span>
+            </button>
+          )
+        }
+        {
+          rareTags.map(([tag, count]) => (
+            <button
+              class="bm-chip bm-rare"
+              type="button"
+              data-tag={tag}
+              aria-pressed="false"
+              hidden
+            >
+              {tag} <span class="count">{count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="bm-search">
+        <input
+          id="bm-search"
+          type="search"
+          placeholder="搜索标题、摘要或标签…"
+          aria-label="搜索收藏"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
+    <p class="bm-status" aria-live="polite">共 {bookmarks.length} 篇</p>
+
+    {
+      years.map((year) => (
+        <section class="year-block" data-year>
+          <h2 class="year-label">{year}</h2>
+          <ul class="bookmark-list">
+            {bookmarks
+              .filter((item) => item.data.published.getFullYear() === year)
+              .map((item) => (
+                <li class="bookmark" data-tags={item.data.tags.join('|')}>
+                  <p class="bookmark-meta">
+                    <span>{item.data.source}</span>
+                    <span aria-hidden="true">·</span>
+                    <time datetime={item.data.published.toISOString()}>
+                      {formatDate(item.data.published)}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.data.author}</span>
+                  </p>
+                  <h3>
+                    <a href={item.data.url} target="_blank" rel="noopener noreferrer">
+                      {item.data.title}
+                      <span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </h3>
+                  <p class="bookmark-summary">{item.data.summary}</p>
+                  {item.data.note && <p class="bookmark-note">{item.data.note}</p>}
+                  <p class="bookmark-tags">
+                    {item.data.tags.map((tag) => (
+                      <span class="chip">{tag}</span>
+                    ))}
+                  </p>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="bm-empty" hidden>没有匹配的收藏，换个关键词或标签试试。</p>
+
+    <p class="bookmark-footer">
+      收录标准：读过两遍以上、并且愿意推荐给同事的文章。来源以
+      <a href="https://skywind.me/blog/" target="_blank" rel="noopener noreferrer">Skywind Inside</a>
+      为主。
     </p>
-  </header>
+  </div>
 
-  {
-    years.map((year) => (
-      <section class="year-block">
-        <h2 class="year-label">{year}</h2>
-        <ul class="bookmark-list">
-          {bookmarks
-            .filter((item) => item.data.published.getFullYear() === year)
-            .map((item) => (
-              <li class="bookmark">
-                <p class="bookmark-meta">
-                  <span>{item.data.source}</span>
-                  <span aria-hidden="true">·</span>
-                  <time datetime={item.data.published.toISOString()}>
-                    {formatDate(item.data.published)}
-                  </time>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.data.author}</span>
-                </p>
-                <h3>
-                  <a href={item.data.url} target="_blank" rel="noopener noreferrer">
-                    {item.data.title}
-                    <span class="arrow" aria-hidden="true">↗</span>
-                  </a>
-                </h3>
-                <p class="bookmark-summary">{item.data.summary}</p>
-                {item.data.note && <p class="bookmark-note">{item.data.note}</p>}
-                <p class="bookmark-tags">
-                  {item.data.tags.map((tag) => (
-                    <span class="chip">{tag}</span>
-                  ))}
-                </p>
-              </li>
-            ))}
-        </ul>
-      </section>
-    ))
-  }
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('[data-bookmarks]');
+      if (!root) return;
 
-  <p class="bookmark-footer">
-    收录标准：读过两遍以上、并且愿意推荐给同事的文章。来源以
-    <a href="https://skywind.me/blog/" target="_blank" rel="noopener noreferrer">Skywind Inside</a>
-    为主。
-  </p>
+      const bar = root.querySelector('.bm-filters');
+      const chips = [...root.querySelectorAll('.bm-chip[data-tag]')];
+      const rareChips = [...root.querySelectorAll('.bm-rare')];
+      const moreButton = root.querySelector('#bm-more');
+      const items = [...root.querySelectorAll('.bookmark')];
+      const yearBlocks = [...root.querySelectorAll('[data-year]')];
+      const search = root.querySelector('#bm-search');
+      const status = root.querySelector('.bm-status');
+      const empty = root.querySelector('.bm-empty');
+      const total = items.length;
+
+      let activeTag = decodeURIComponent(location.hash.slice(1) || '');
+
+      const apply = () => {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+
+        for (const item of items) {
+          const tags = (item.dataset.tags || '').split('|');
+          const matchesTag = !activeTag || tags.includes(activeTag);
+          const matchesText = !query || item.textContent.toLowerCase().includes(query);
+          const show = matchesTag && matchesText;
+          item.hidden = !show;
+          if (show) visible++;
+        }
+
+        for (const year of yearBlocks) {
+          year.hidden = ![...year.querySelectorAll('.bookmark')].some((item) => !item.hidden);
+        }
+
+        empty.hidden = visible > 0;
+        status.textContent =
+          visible === total ? `共 ${total} 篇` : `显示 ${visible} / ${total} 篇`;
+
+        for (const chip of chips) {
+          const on = (chip.dataset.tag || '') === activeTag;
+          chip.classList.toggle('is-active', on);
+          chip.setAttribute('aria-pressed', String(on));
+        }
+      };
+
+      const syncHash = () => {
+        const base = location.pathname + location.search;
+        history.replaceState(null, '', activeTag ? `${base}#${encodeURIComponent(activeTag)}` : base);
+      };
+
+      const setRareOpen = (open) => {
+        for (const chip of rareChips) chip.hidden = !open;
+        if (moreButton) moreButton.setAttribute('aria-expanded', String(open));
+        if (moreButton) {
+          moreButton.innerHTML = open
+            ? `收起 <span class="count">${rareChips.length}</span>`
+            : `更多 <span class="count">${rareChips.length}</span>`;
+        }
+      };
+
+      if (moreButton) {
+        moreButton.addEventListener('click', () => {
+          setRareOpen(moreButton.getAttribute('aria-expanded') !== 'true');
+        });
+      }
+
+      bar.hidden = false;
+
+      for (const chip of chips) {
+        chip.addEventListener('click', () => {
+          activeTag = chip.dataset.tag || '';
+          syncHash();
+          apply();
+        });
+      }
+
+      search.addEventListener('input', apply);
+
+      window.addEventListener('hashchange', () => {
+        activeTag = decodeURIComponent(location.hash.slice(1) || '');
+        apply();
+      });
+
+      if (rareChips.some((chip) => (chip.dataset.tag || '') === activeTag)) {
+        setRareOpen(true);
+      }
+
+      apply();
+    })();
+  </script>
 </BaseLayout>

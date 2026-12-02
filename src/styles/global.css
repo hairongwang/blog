@@ -784,6 +784,96 @@ main {
 /* ============================================================
    bookmarks
    ============================================================ */
+.bm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.bm-tagbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bm-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.bm-chip:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.bm-chip[hidden] {
+  display: none;
+}
+
+.bm-chip.is-active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.bm-chip .count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.65;
+}
+
+.bm-search input {
+  width: 15rem;
+  max-width: 100%;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.bm-search input::placeholder {
+  color: var(--text-soft);
+  opacity: 0.8;
+}
+
+.bm-search input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.bm-status {
+  margin: 0.9rem 0 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.bm-empty {
+  margin: 2.5rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
 .bookmark-list {
   list-style: none;
   margin: 0;
@@ -1029,5 +1119,16 @@ main {
   .theme-toggle {
     width: 1.7rem;
     height: 1.7rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .bm-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bm-search input {
+    width: 100%;
   }
 }
