@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+---
+
+<BaseLayout title="关于" description="关于这个博客和它的作者。">
+  <header class="about-header">
+    <h1>关于</h1>
+    <p>{SITE.description}</p>
+  </header>
+
+  <div class="prose" style="margin-top:2.5rem">
+    <p>
+      我是 <strong>{SITE.author}</strong>，做后端与基础设施相关的工作，日常和 Java、Go、Kubernetes
+      打交道。这个博客是我的公开笔记本：把踩过的坑、想清楚的事、读完的书，写成别人（以及未来的自己）能看懂的样子。
+    </p>
+
+    <h2>写什么</h2>
+    <ul>
+      <li><strong>工程实践</strong>：架构取舍、性能问题、故障复盘，尽量写清楚「为什么」。 </li>
+      <li><strong>工具与效率</strong>：终端、编辑器、自动化，以及它们背后的思路。</li>
+      <li><strong>阅读与思考</strong>：读书笔记，和不那么确定但值得记录的观点。</li>
+    </ul>
+
+    <h2>关于这个站</h2>
+    <p>
+      站点用 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> 静态生成，
+      托管在 GitHub Pages，绑定自定义域名 <code>{SITE.url.replace('https://', '')}</code>。
+      没有评论系统、没有统计脚本，只保留 RSS——如果你愿意，可以用任意阅读器订阅。
+    </p>
+
+    <blockquote>
+      <p>写作是思考的副产品。先写清楚，再谈写好。</p>
+    </blockquote>
+  </div>
+
+  <div class="about-links">
+    <a class="btn" href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="/rss.xml">RSS</a>
+    <a class="btn" href="mailto:hi@hairong.wang">Email</a>
+  </div>
+</BaseLayout>

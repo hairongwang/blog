@@ -1,0 +1,27 @@
+---
+import { formatDate, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+---
+
+<li class="post-item">
+  <time datetime={pubDate.toISOString()}>
+    {formatDate(pubDate)} · {readingTime(post.body)} 分钟
+  </time>
+  <h3><a href={`/blog/${post.id}/`}>{title}</a></h3>
+  <p>{description}</p>
+  {
+    tags.length > 0 && (
+      <p class="tagline">
+        {tags.map((tag) => (
+          <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
+        ))}
+      </p>
+    )
+  }
+</li>

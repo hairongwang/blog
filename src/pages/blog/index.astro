@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, groupByYear } from '../../lib/posts';
+
+const posts = await getPosts();
+const years = groupByYear(posts);
+---
+
+<BaseLayout title="文章" description="全部文章，按时间倒序排列。">
+  <header class="page-header">
+    <h1>全部文章</h1>
+    <p>共 {posts.length} 篇，按时间倒序排列。</p>
+  </header>
+
+  {posts.length === 0 && <p class="empty">还没有文章。</p>}
+
+  {
+    years.map(({ year, posts }) => (
+      <section class="year-block">
+        <h2 class="year-label">{year}</h2>
+        <ul class="post-list">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>
