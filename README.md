@@ -32,15 +32,17 @@ draft: false              # true 则不构建、不显示
 
 ```text
 data/poetry-raw/    chinese-poetry 原始 JSON（MIT，未改动）
-scripts/            import-poetry.mjs：归一化诗词数据
+data/resources/     两个资源仓库的 README 原文（附协议）
+scripts/            import-poetry.mjs / import-resources.mjs
 src/
   components/     Header / Footer / ThemeToggle / PostCard
   content/blog/      markdown 文章
   content/bookmarks/ 外部文章收藏（标题 + 链接 + 摘要，不转载正文）
   data/poetry.json   归一化后的诗词数据（构建用）
+  data/resources.json 解析后的资料索引
   layouts/        BaseLayout（HTML 外壳、SEO、主题切换）
   lib/posts.ts    排序、日期、阅读时长、标签聚合
-  pages/          首页 / 文章 / 诗词 / 标签 / 收藏 / 关于 / 404 / rss.xml
+  pages/          首页 / 文章 / 诗词 / 资料 / 标签 / 收藏 / 关于 / 404 / rss.xml
   styles/         global.css（纸墨配色，明暗双主题）
 public/poetry/poems.json  轻量索引（每日一诗 / 随机 / 标题作者）
 public/poetry/texts.json  正文索引（首次搜索时按需加载）
@@ -94,6 +96,23 @@ pnpm poetry
 - `public/poetry/poems.json`：浏览器端索引，支持搜索与「每日一诗」
 
 新增集子时，把 JSON 放进 `data/poetry-raw/`，在 `scripts/import-poetry.mjs` 里加一条映射再跑 `pnpm poetry`。没有收录全唐诗与宋词全集（约 7.8 万首），是因为静态页数量和仓库体积都会失控。
+
+## 资料索引
+
+把两个长期维护的社区资源做成了可浏览的三层结构：总览 → 分类 → 条目。
+
+| 来源 | 条目 | 分类 | 协议 |
+| --- | --- | --- | --- |
+| [free-programming-books-zh_CN](https://github.com/justjavac/free-programming-books-zh_CN) | 454 | 51 | GPL-3.0 |
+| [funNLP](https://github.com/hairongwang/funNLP) | 587 | 51 | 未声明 |
+
+```bash
+pnpm resources   # data/resources/*.md -> src/data/resources.json
+```
+
+解析脚本 `scripts/import-resources.mjs` 支持两种格式：标准 markdown 列表（books）和表格 + 列表混排（NLP），会清理 emoji 短码、内联链接和 HTML 实体。
+
+注意：两个仓库的协议不同，books 是 GPL-3.0，funNLP 未声明协议。页面只展示标题、链接与摘要，并标注来源；如需大段引用原文，请先取得原作者授权。
 
 ## 部署
 

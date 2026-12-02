@@ -9,9 +9,9 @@ const isActive = (href: string) =>
 
 <header class="site-header">
   <div class="header-inner container">
-    <a class="brand" href="/">
+    <a class="brand" href="/" aria-label={SITE.title}>
       <span class="brand-mark" aria-hidden="true"></span>
-      {SITE.title}
+      <span class="brand-text">{SITE.title}</span>
     </a>
 
     <nav class="site-nav" aria-label="主导航">

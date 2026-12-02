@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import data from '../../data/resources.json';
+
+const { sources } = data;
+const total = sources.reduce((sum, source) => sum + source.count, 0);
+---
+
+<BaseLayout title="资料" description="两套长期维护的中文资源索引：免费编程书籍与中文 NLP 资源库。">
+  <section class="poetry-hero">
+    <span class="eyebrow">RESOURCES</span>
+    <h1>资料</h1>
+    <p>
+      把两份长期维护的社区资源做成了可浏览的索引，共 {total} 条。原始内容仍在各自仓库里，
+      这里只是分类、去重和排版，方便按主题翻。
+    </p>
+  </section>
+
+  <ul class="source-grid">
+    {
+      sources.map((source) => (
+        <li>
+          <a class="source-card" href={`/resources/${source.slug}/`}>
+            <span class="source-head">
+              <span class="source-name">{source.name}</span>
+              <span class="source-license">{source.license}</span>
+            </span>
+            <span class="source-desc">{source.description}</span>
+            <span class="source-count">{source.count} 条 · {source.categories.length} 个分类</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <section>
+    <div class="section-head">
+      <h2>说明</h2>
+    </div>
+    <div class="prose" style="font-size:0.95rem;line-height:1.9">
+      <p>
+        条目版权归原仓库作者所有，本页只做索引与分类展示，不复制正文内容。两套资源的协议不同：
+        「免费编程书籍」为 GPL-3.0，「NLP 资源库」仓库未声明协议，使用前请自行确认。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -8,7 +8,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "poetry": "node scripts/import-poetry.mjs"
+    "poetry": "node scripts/import-poetry.mjs",
+    "resources": "node scripts/import-resources.mjs"
   },
   "dependencies": {
     "astro": "^5.16.0",

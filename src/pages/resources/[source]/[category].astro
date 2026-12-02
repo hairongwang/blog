@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import data from '../../../data/resources.json';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const source of data.sources) {
+    source.categories.forEach((category, index) => {
+      paths.push({
+        params: { source: source.slug, category: category.slug },
+        props: {
+          source,
+          category,
+          prev: source.categories[index - 1] ?? null,
+          next: source.categories[index + 1] ?? null,
+        },
+      });
+    });
+  }
+  return paths;
+}
+
+const { source, category, prev, next } = Astro.props;
+---
+
+<BaseLayout
+  title={`${category.name} · ${source.name}`}
+  description={`${source.name}中的「${category.name}」分类，共 ${category.items.length} 条资源。`}
+>
+  <article class="poem-detail">
+    <nav class="breadcrumb">
+      <a href="/resources/">资料</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/resources/${source.slug}/`}>{source.name}</a>
+      <span aria-hidden="true">/</span>
+      <span>{category.name}</span>
+    </nav>
+
+    <h1>{category.name}</h1>
+    <p class="poem-author">{category.items.length} 条 · {source.name}</p>
+
+    <ul class="resource-list">
+      {
+        category.items.map((item) => (
+          <li>
+            <a href={item.url} target="_blank" rel="noopener noreferrer">
+              <span class="resource-title">{item.title}</span>
+              {item.desc && <span class="resource-desc">{item.desc}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <nav class="poem-nav" aria-label="上一个 / 下一个分类">
+      {prev ? (
+        <a href={`/resources/${source.slug}/${prev.slug}/`}>← {prev.name}</a>
+      ) : (
+        <span></span>
+      )}
+      {next ? (
+        <a href={`/resources/${source.slug}/${next.slug}/`}>{next.name} →</a>
+      ) : (
+        <span></span>
+      )}
+    </nav>
+
+    <p class="poem-source">
+      条目来自 <a href={source.repo} target="_blank" rel="noopener noreferrer">{source.repo.replace('https://github.com/', 'GitHub · ')}</a>
+      （{source.license}），版权归原作者，本页仅作索引。
+    </p>
+  </article>
+</BaseLayout>

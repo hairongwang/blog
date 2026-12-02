@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import data from '../../../data/resources.json';
+
+export async function getStaticPaths() {
+  return data.sources.map((source) => ({
+    params: { source: source.slug },
+    props: { source },
+  }));
+}
+
+const { source } = Astro.props;
+---
+
+<BaseLayout title={source.name} description={`${source.name}：${source.description}共 ${source.count} 条，按 ${source.categories.length} 个分类整理。`}>
+  <article class="poem-detail">
+    <nav class="breadcrumb">
+      <a href="/resources/">资料</a>
+      <span aria-hidden="true">/</span>
+      <span>{source.name}</span>
+    </nav>
+
+    <h1>{source.name}</h1>
+    <p class="poem-author">{source.count} 条 · {source.categories.length} 个分类 · {source.license}</p>
+    <p class="collection-intro">{source.description}</p>
+
+    <ul class="category-grid">
+      {
+        source.categories.map((category) => (
+          <li>
+            <a class="category-card" href={`/resources/${source.slug}/${category.slug}/`}>
+              <span class="category-name">{category.name}</span>
+              <span class="category-count">{category.items.length}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="poem-source">
+      条目来自 <a href={source.repo} target="_blank" rel="noopener noreferrer">{source.repo.replace('https://github.com/', 'GitHub · ')}</a>
+      （{source.license}），本页仅作索引。
+    </p>
+  </article>
+</BaseLayout>
