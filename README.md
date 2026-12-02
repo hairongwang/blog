@@ -33,12 +33,32 @@ draft: false              # true 则不构建、不显示
 ```text
 src/
   components/     Header / Footer / ThemeToggle / PostCard
-  content/blog/   markdown 文章
+  content/blog/      markdown 文章
+  content/bookmarks/ 外部文章收藏（标题 + 链接 + 摘要，不转载正文）
   layouts/        BaseLayout（HTML 外壳、SEO、主题切换）
   lib/posts.ts    排序、日期、阅读时长、标签聚合
-  pages/          首页 / 文章 / 标签 / 关于 / 404 / rss.xml
+  pages/          首页 / 文章 / 标签 / 收藏 / 关于 / 404 / rss.xml
   styles/         global.css（纸墨配色，明暗双主题）
 ```
+
+## 收藏外部文章
+
+在 `src/content/bookmarks/` 新建 `<slug>.md`：
+
+```yaml
+---
+title: '文章标题'
+url: 'https://原文地址'
+author: '原作者'
+source: '来源站点'
+published: 2026-05-02
+tags: ['Vim', '工具']
+summary: '用自己的话写 1-2 句摘要'
+note: '可选：推荐理由'
+---
+```
+
+只写摘要与推荐理由，不复制原文正文，版权归原作者。
 
 ## 部署
 

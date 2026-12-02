@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/posts';
+
+const bookmarks = (await getCollection('bookmarks')).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+
+const years = [...new Set(bookmarks.map((item) => item.data.published.getFullYear()))];
+---
+
+<BaseLayout title="收藏" description="外部优质文章的长期收藏：摘要、推荐理由与原文链接。">
+  <header class="page-header">
+    <h1>收藏</h1>
+    <p>
+      值得反复读的外部文章，共 {bookmarks.length} 篇。我只写摘要和推荐理由，
+      <strong>不转载正文</strong>；版权归原作者，完整内容请点标题跳转原文。
+    </p>
+  </header>
+
+  {
+    years.map((year) => (
+      <section class="year-block">
+        <h2 class="year-label">{year}</h2>
+        <ul class="bookmark-list">
+          {bookmarks
+            .filter((item) => item.data.published.getFullYear() === year)
+            .map((item) => (
+              <li class="bookmark">
+                <p class="bookmark-meta">
+                  <span>{item.data.source}</span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={item.data.published.toISOString()}>
+                    {formatDate(item.data.published)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{item.data.author}</span>
+                </p>
+                <h3>
+                  <a href={item.data.url} target="_blank" rel="noopener noreferrer">
+                    {item.data.title}
+                    <span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                </h3>
+                <p class="bookmark-summary">{item.data.summary}</p>
+                {item.data.note && <p class="bookmark-note">{item.data.note}</p>}
+                <p class="bookmark-tags">
+                  {item.data.tags.map((tag) => (
+                    <span class="chip">{tag}</span>
+                  ))}
+                </p>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <p class="bookmark-footer">
+    收录标准：读过两遍以上、并且愿意推荐给同事的文章。来源以
+    <a href="https://skywind.me/blog/" target="_blank" rel="noopener noreferrer">Skywind Inside</a>
+    为主。
+  </p>
+</BaseLayout>
