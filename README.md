@@ -40,6 +40,7 @@ src/
   content/bookmarks/ 外部文章收藏（标题 + 链接 + 摘要，不转载正文）
   data/poetry.json   归一化后的诗词数据（构建用）
   data/resources.json 解析后的资料索引
+  data/trending.json 热门项目快照（构建时抓取）
   layouts/        BaseLayout（HTML 外壳、SEO、主题切换）
   lib/posts.ts    排序、日期、阅读时长、标签聚合
   pages/          首页 / 文章 / 诗词 / 资料 / 标签 / 收藏 / 关于 / 404 / rss.xml
@@ -113,6 +114,20 @@ pnpm resources   # data/resources/*.md -> src/data/resources.json
 解析脚本 `scripts/import-resources.mjs` 支持两种格式：标准 markdown 列表（books）和表格 + 列表混排（NLP），会清理 emoji 短码、内联链接和 HTML 实体。
 
 注意：两个仓库的协议不同，books 是 GPL-3.0，funNLP 未声明协议。页面只展示标题、链接与摘要，并标注来源；如需大段引用原文，请先取得原作者授权。
+
+## 热门项目
+
+`/trending/` 展示 GitHub 近 60 天创建、按 star 排序的项目，带中文导读。
+
+```bash
+pnpm trending   # 手动刷新（需要 GITHUB_TOKEN，否则走未认证限流）
+```
+
+- 构建前由 `prebuild` 自动执行 `scripts/fetch-trending.mjs`
+- Actions 每天 01:00 UTC 定时重建，数据随部署更新
+- 抓取失败时保留上一次快照，不影响构建
+- 中文导读维护在 `scripts/trending-intros.json`，键为 `owner/repo`；没写导读的项目回退显示原描述
+- 页面支持按语言筛选，`/trending/#Rust` 可直接分享
 
 ## 部署
 

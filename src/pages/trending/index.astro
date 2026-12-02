@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import data from '../../data/trending.json';
+
+const { repos, fetchedAt, days } = data;
+
+const updated = new Intl.DateTimeFormat('zh-CN', {
+  dateStyle: 'long',
+  timeZone: 'Asia/Shanghai',
+}).format(new Date(fetchedAt));
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const stars = (value: number) => compact.format(value).toUpperCase();
+
+const languageCounts = new Map<string, number>();
+for (const repo of repos) {
+  if (!repo.language) continue;
+  languageCounts.set(repo.language, (languageCounts.get(repo.language) ?? 0) + 1);
+}
+const languages = [...languageCounts.entries()].sort((a, b) => b[1] - a[1]);
+
+const daysSince = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000));
+---
+
+<BaseLayout
+  title="热门项目"
+  description={`GitHub 近 ${days} 天创建、按 star 排序的新项目，附中文导读，每日自动刷新。`}
+>
+  <div data-trending>
+    <section class="poetry-hero">
+      <span class="eyebrow">TRENDING</span>
+      <h1>热门项目</h1>
+      <p>
+        GitHub 近 {days} 天新建、按 star 排序的项目，共 {repos.length} 个。大部分配了中文导读，
+        数据更新于 {updated}，构建时自动抓取。
+      </p>
+    </section>
+
+    <div class="bm-filters" hidden>
+      <div class="bm-tagbar" role="group" aria-label="按语言筛选">
+        <button class="bm-chip is-active" type="button" data-lang="" aria-pressed="true">
+          全部 <span class="count">{repos.length}</span>
+        </button>
+        {
+          languages.map(([language, count]) => (
+            <button class="bm-chip" type="button" data-lang={language} aria-pressed="false">
+              {language} <span class="count">{count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="bm-status" aria-live="polite">共 {repos.length} 个项目</p>
+
+    <ol class="trend-list">
+      {
+        repos.map((repo, index) => (
+          <li class="trend-item" data-lang={repo.language}>
+            <span class="trend-rank">{String(index + 1).padStart(2, '0')}</span>
+            <div class="trend-body">
+              <h2 class="trend-title">
+                <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                  {repo.fullName}
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </h2>
+              {repo.intro ? (
+                <p class="trend-intro">{repo.intro}</p>
+              ) : (
+                repo.description && <p class="trend-desc">{repo.description}</p>
+              )}
+              <p class="trend-meta">
+                <span>★ {stars(repo.stars)}</span>
+                <span>⑂ {stars(repo.forks)}</span>
+                {repo.language && <span>{repo.language}</span>}
+                <span>{daysSince(repo.createdAt)} 天前创建</span>
+              </p>
+              {repo.topics.length > 0 && (
+                <p class="trend-topics">
+                  {repo.topics.map((topic) => (
+                    <span class="chip">{topic}</span>
+                  ))}
+                </p>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="bm-empty" hidden>这个语言下暂时没有项目。</p>
+
+    <p class="poem-source">
+      数据来自 GitHub Search API（created:&gt;={days} 天，按 star 排序），每日重建自动刷新；
+      项目介绍为人工中译与补充，以原仓库为准。
+    </p>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('[data-trending]');
+      if (!root) return;
+
+      const bar = root.querySelector('.bm-filters');
+      const chips = [...root.querySelectorAll('.bm-chip[data-lang]')];
+      const items = [...root.querySelectorAll('.trend-item')];
+      const status = root.querySelector('.bm-status');
+      const empty = root.querySelector('.bm-empty');
+      const total = items.length;
+
+      let activeLang = decodeURIComponent(location.hash.slice(1) || '');
+
+      const apply = () => {
+        let visible = 0;
+        for (const item of items) {
+          const show = !activeLang || item.dataset.lang === activeLang;
+          item.hidden = !show;
+          if (show) visible++;
+        }
+
+        empty.hidden = visible > 0;
+        status.textContent =
+          visible === total ? `共 ${total} 个项目` : `显示 ${visible} / ${total} 个项目`;
+
+        for (const chip of chips) {
+          const on = (chip.dataset.lang || '') === activeLang;
+          chip.classList.toggle('is-active', on);
+          chip.setAttribute('aria-pressed', String(on));
+        }
+      };
+
+      const syncHash = () => {
+        const base = location.pathname + location.search;
+        history.replaceState(null, '', activeLang ? `${base}#${encodeURIComponent(activeLang)}` : base);
+      };
+
+      bar.hidden = false;
+
+      for (const chip of chips) {
+        chip.addEventListener('click', () => {
+          activeLang = chip.dataset.lang || '';
+          syncHash();
+          apply();
+        });
+      }
+
+      window.addEventListener('hashchange', () => {
+        activeLang = decodeURIComponent(location.hash.slice(1) || '');
+        apply();
+      });
+
+      apply();
+    })();
+  </script>
+</BaseLayout>

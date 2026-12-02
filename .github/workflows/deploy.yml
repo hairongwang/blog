@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 每天 01:00 UTC（北京时间 09:00）重新抓取热门项目并部署
+    - cron: '0 1 * * *'
 
 permissions:
   contents: read
@@ -23,6 +26,8 @@ jobs:
 
       - name: Build with Astro
         uses: withastro/action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           node-version: 22
 

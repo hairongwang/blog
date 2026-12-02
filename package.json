@@ -9,7 +9,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "poetry": "node scripts/import-poetry.mjs",
-    "resources": "node scripts/import-resources.mjs"
+    "resources": "node scripts/import-resources.mjs",
+    "prebuild": "node scripts/fetch-trending.mjs",
+    "trending": "node scripts/fetch-trending.mjs"
   },
   "dependencies": {
     "astro": "^5.16.0",

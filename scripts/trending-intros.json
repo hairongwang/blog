@@ -1,0 +1,23 @@
+{
+  "Gathin23/cleanyourtv": "通过 Wi-Fi 直接给 Android TV / Google TV 卸载预装应用、换掉广告主屏，做成 Apple TV 那样的干净界面。",
+  "storytold/craft-anything": "用 Rust 写的一套「拆解任意软件」的工具：先讲清楚它由哪些部件组成、怎么运转，再帮你照着复刻一份。",
+  "ccch1mneyyy/dsh-Go": "把 DeepSeek Harness 装进手机本地运行，同时可以反向遥控电脑上的会话，等于随身带一个 agent 入口。",
+  "deepseek-ai/DeepInfer": "DeepSeek 官方开源的大规模推理框架，面向自家模型的高吞吐、低延迟部署。",
+  "heydamir/unslop": "一个 Claude Skill：把 AI 生成的那股「模板味」界面，重新改造成有设计感的 UI，专治千篇一律。",
+  "deepseek-ai/dsh-superagent-prototype": "DeepSeek 官方放出的自主 agent 系统原型，尝试让 agent 自己拆任务、调工具、做长链路决策。",
+  "Zagitta/gpu-unlock": "让 20/30/40 系 GeForce 显卡在跑 AI 时不再被限速，把消费级卡的算力吃满。",
+  "anefzaoui/misterdownloadmanager": "Rust 实现的开源下载管理器，主打干净、无广告、可自托管，冲着 IDM 这类商业软件去的。",
+  "JuneYaooo/rea-video": "逐镜头逆向分析一段视频：是实拍、AI 生成还是代码渲染出来的，并拆解它的制作方式。",
+  "libracoder/kiri": "用 Rust 写的小型容器运行时，同时支持 macOS、Windows 和 Linux，启动快、依赖少。",
+  "kingcharleslzy-ai/dsh-purge": "DeepSeek Harness 的社区维护版，补齐宿主兼容、状态诊断、提示词管理和本机备份回滚。",
+  "pengchujin/aerial-tv": "给国产电视做一块干净的桌面：参照 tvOS 设计、没有广告，开机自动接管。",
+  "wheresryan22/anatomy": "一个 agent skill：把真实机械与复杂系统画成可交互的等轴测插图，拆得清每个零件怎么装在一起。",
+  "BaaRai/ARTEX": "自主渗透测试系统，可自托管、不绑定模型，所有发现都带可回溯的证据链。",
+  "tangency-labs/solidcraft": "纯 Rust 写的开源参数化 3D CAD，同时提供桌面端、网页端和自动化接口。",
+  "storytold/wordcraft": "从零实现的文字处理器，clean-room 编写，目标是可替代 Word 的轻量方案。",
+  "seedds/nxnative": "在 iPhone、iPad 和 Mac 上原生运行 Switch 游戏：把 NSP 目录转成未签名 IPA。",
+  "amosblomqvist/learnharness": "用来学习高难度知识的 agent harness，让模型带你按结构拆解一个陌生领域。",
+  "erkamyaman/rust-anything": "把现有应用一块一块改写成 Rust，每一步都拿原实现做对拍验证。",
+  "Minireel/HGhub": "插件化的媒体播放器，核心很小，能力靠插件扩展。",
+  "l0ng-ai/openidea": "用 Rust 重做的 IDE，保留 IntelliJ IDEA 的快捷键、工具窗口和全局搜索习惯。"
+}
